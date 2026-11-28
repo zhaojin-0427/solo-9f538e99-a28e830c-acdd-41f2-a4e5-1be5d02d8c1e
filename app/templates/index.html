@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}现场看板 · 道具复位{% endblock %}
+{% block body %}
+<h2>现场看板 —— 选一镜立账（一次只拍一镜）</h2>
+<p class="muted">选镜后系统按剧情中该镜之前最后一次镜尾变化推算每件道具的应有状态，无变化则用初始状态；
+现场账不符的道具才会列出，逐件登记复位。全部就位才能开拍。</p>
+
+{% if shots %}
+<table>
+  <tr><th>剧情序号</th><th>镜号</th><th>标题</th><th>用到道具</th><th>操作</th></tr>
+  {% for s in shots %}
+  <tr>
+    <td>{{ s.seq }}</td>
+    <td>{{ s.code }}</td>
+    <td>{{ s.title }}<br><span class="muted">{{ s.synopsis }}</span></td>
+    <td>—</td>
+    <td>
+      <form class="inline" method="post"
+            action="{{ url_for('session_open', shot_id=s.id) }}">
+        <button class="btn" type="submit">选这镜立账</button>
+      </form>
+      <a class="btn gray" href="{{ url_for('shot_detail', shot_id=s.id) }}">看剧本</a>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<p>还没有分镜，先到「剧本分镜」录入。</p>
+{% endif %}
+{% endblock %}

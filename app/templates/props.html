@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}道具台账{% endblock %}
+{% block body %}
+<h2>道具台账与初始状态</h2>
+<p class="muted">现场从初始状态起账。更正初始状态只影响以后的“应有状态”推算，不会改动当前现场账。</p>
+<table>
+  <tr><th>编号</th><th>名称</th><th>初始状态（剧本）</th><th>当前现场状态</th><th>操作</th></tr>
+  {% for p in props %}
+  <tr>
+    <td>{{ p.code }}</td>
+    <td>{{ p.name }}</td>
+    <td>{{ p.initial_state }}</td>
+    <td>{{ p.site_state }}</td>
+    <td><a class="btn gray" href="{{ url_for('prop_timeline', prop_id=p.id) }}">更正 / 看相关镜</a></td>
+  </tr>
+  {% endfor %}
+</table>
+
+<h3>录入新道具</h3>
+<form method="post" action="{{ url_for('props') }}" class="card">
+  <div class="grid">
+    <label>编号<input type="text" name="code" required placeholder="P04"></label>
+    <label>名称<input type="text" name="name" required placeholder="煤油灯"></label>
+    <label>初始状态<input type="text" name="initial_state" required
+          placeholder="熄灭，放在窗台"></label>
+  </div>
+  <p><button class="btn" type="submit">录入并按初始状态起账</button></p>
+</form>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}拍次记录{% endblock %}
+{% block body %}
+<h2>拍次记录</h2>
+<table>
+  <tr><th>#</th><th>剧情序号</th><th>镜号</th><th>状态</th><th>建立</th><th>开拍</th><th>入账</th><th></th></tr>
+  {% for s in sessions %}
+  <tr>
+    <td>{{ s.id }}</td>
+    <td>{{ s.shot_seq }}</td>
+    <td>{{ s.shot_code }} {{ s.title }}</td>
+    <td><span class="tag {{ s.status }}">
+      {% if s.status == 'preparing' %}布置中{% elif s.status == 'shooting' %}在拍{% else %}已拍入账{% endif %}
+    </span></td>
+    <td>{{ s.created_at }}</td>
+    <td>{{ s.started_at or '—' }}</td>
+    <td>{{ s.finished_at or '—' }}</td>
+    <td><a class="btn gray" href="{{ url_for('session_detail', session_id=s.id) }}">查看</a></td>
+  </tr>
+  {% else %}
+  <tr><td colspan="8" class="muted">还没有拍次。</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

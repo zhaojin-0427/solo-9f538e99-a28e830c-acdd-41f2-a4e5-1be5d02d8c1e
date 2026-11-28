@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}拍次 #{{ sess.id }}（{{ shot.code }}）{% endblock %}
+{% block body %}
+<h2>拍次 #{{ sess.id }} · 镜 {{ shot.seq }} {{ shot.code }} {{ shot.title }}
+  <span class="tag {{ sess.status }}">
+    {% if sess.status == 'preparing' %}布置中{% elif sess.status == 'shooting' %}在拍{% else %}已拍入账{% endif %}
+  </span>
+</h2>
+<p class="muted">
+  {% if sess.status == 'preparing' %}
+    布置员逐件登记复位；全部道具就位后才能开拍。
+  {% elif sess.status == 'shooting' %}
+    在拍中：复位登记已暂停。拍完按开拍时冻结的镜尾变化入账。
+  {% else %}
+    本拍次已入账，登记不可更改；旧拍次重报也不能覆盖后来的复位。
+  {% endif %}
+</p>
+
+<h3>现场账核对（应有状态按剧情推算，不符项才需要复位）</h3>
+<table>
+  <tr><th>道具</th><th>应有状态</th><th>现场实况</th><th>核对</th><th>本拍次登记</th><th>复位登记</th></tr>
+  {% for r in all_rows %}
+  {% set ok = r.site_state == r.expected_state %}
+  <tr {% if not ok %}style="background:#fff7f6"{% endif %}>
+    <td>{{ r.prop_code }} {{ r.prop_name }}</td>
+    <td>{{ r.expected_state }}</td>
+    <td>{{ r.site_state }}</td>
+    <td>{% if ok %}<span class="same">一致</span>{% else %}<span class="diff">不符</span>{% endif %}</td>
+    <td>
+      {% if reports.get(r.prop_id) %}
+        已登记：{{ reports[r.prop_id].reported_state }}
+      {% else %}<span class="muted">—</span>{% endif %}
+    </td>
+    <td>
+      {% if sess.status == 'preparing' and not ok %}
+      <form method="post" action="{{ url_for('reset_register', session_id=sess.id) }}">
+        <input type="hidden" name="prop_id" value="{{ r.prop_id }}">
+        <input type="text" name="reported_state" value="{{ r.expected_state }}" required>
+        <p style="margin:6px 0 0"><button class="btn" type="submit">登记复位实况</button></p>
+      </form>
+      {% elif sess.status == 'preparing' %}
+        <span class="muted">已就位</span>
+      {% else %}
+        <span class="muted">暂停/关闭</span>
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+
+{% if sess.status == 'preparing' %}
+  {% if mismatches %}
+    <p class="flash error">还有 {{ mismatches|length }} 件道具未就位，暂不能开拍。</p>
+  {% else %}
+    <p class="flash ok">全部道具就位，可以开拍。</p>
+  {% endif %}
+  <form class="inline" method="post" action="{{ url_for('session_start', session_id=sess.id) }}">
+    <button class="btn green" type="submit" {% if mismatches %}disabled{% endif %}>
+      确认就位，开拍
+    </button>
+  </form>
+  <form class="inline" method="post" action="{{ url_for('session_cancel', session_id=sess.id) }}">
+    <button class="btn gray" type="submit">撤销本拍次（未开拍）</button>
+  </form>
+{% elif sess.status == 'shooting' %}
+  <form method="post" action="{{ url_for('session_finish', session_id=sess.id) }}">
+    <button class="btn red" type="submit">拍完入账（按冻结的镜尾变化更新现场账）</button>
+  </form>
+{% endif %}
+
+<h3>最近拍次</h3>
+<table>
+  <tr><th>#</th><th>镜</th><th>状态</th><th>建立</th><th>开拍</th><th>入账</th><th></th></tr>
+  {% for s in sessions %}
+  <tr>
+    <td>{{ s.id }}</td>
+    <td>{{ s.shot_seq }} {{ s.shot_code }}</td>
+    <td><span class="tag {{ s.status }}">
+      {% if s.status == 'preparing' %}布置中{% elif s.status == 'shooting' %}在拍{% else %}已拍入账{% endif %}
+    </span></td>
+    <td>{{ s.created_at }}</td><td>{{ s.started_at or '—' }}</td><td>{{ s.finished_at or '—' }}</td>
+    <td><a class="btn gray" href="{{ url_for('session_detail', session_id=s.id) }}">查看</a></td>
+  </tr>
+  {% endfor %}
+</table>
+<p><a class="btn gray" href="{{ url_for('index') }}">返回看板</a></p>
+{% endblock %}

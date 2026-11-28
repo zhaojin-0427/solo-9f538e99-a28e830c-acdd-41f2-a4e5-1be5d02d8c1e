@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{{ prop.code }} 道具更正{% endblock %}
+{% block body %}
+<h2>道具 {{ prop.code }} · {{ prop.name }}</h2>
+<p class="muted">本页只访问与该道具有关的分镜记录；任何更正都不修改现场状态。</p>
+
+<div class="card">
+  <h3 style="margin-top:0">更正名称 / 初始状态</h3>
+  <form method="post" action="{{ url_for('prop_correct', prop_id=prop.id) }}">
+    <div class="grid">
+      <label>名称<input type="text" name="name" value="{{ prop.name }}" required></label>
+      <label>初始状态<input type="text" name="initial_state"
+            value="{{ prop.initial_state }}" required></label>
+    </div>
+    <p><button class="btn" type="submit">保存更正（现场账不变）</button></p>
+  </form>
+</div>
+
+<h3>涉及该道具的分镜与镜尾变化（只列相关镜）</h3>
+{% if related %}
+<table>
+  <tr><th>剧情序号</th><th>镜号</th><th>当前镜尾状态</th><th>备注</th><th>更正镜尾</th></tr>
+  {% for r in related %}
+  <tr>
+    <td>{{ r.seq }}</td>
+    <td>{{ r.code }}<br><span class="muted">{{ r.title }}</span></td>
+    <td>{{ r.end_state }}</td>
+    <td>{{ r.note }}</td>
+    <td>
+      <form method="post"
+            action="{{ url_for('shot_prop_correct', prop_id=prop.id, shot_id=r.id) }}">
+        <input type="text" name="end_state" value="{{ r.end_state }}" required>
+        <input type="text" name="note" value="{{ r.note }}" placeholder="备注（可选）"
+               style="margin-top:6px">
+        <p style="margin:6px 0 0"><button class="btn gray" type="submit">更正此镜</button></p>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<p class="muted">暂无分镜用到此道具。可在分镜页把它加入某镜。</p>
+{% endif %}
+<p><a class="btn gray" href="{{ url_for('props') }}">返回道具台账</a></p>
+{% endblock %}

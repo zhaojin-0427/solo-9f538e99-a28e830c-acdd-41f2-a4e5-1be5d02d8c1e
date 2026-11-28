@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}出错了{% endblock %}
+{% block body %}
+<h2>出错了</h2>
+<p class="flash error">{{ message }}</p>
+<p><a class="btn gray" href="{{ url_for('index') }}">返回现场看板</a></p>
+{% endblock %}

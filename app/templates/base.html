@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}道具复位{% endblock %}</title>
+  <style>
+    :root { --line:#d8d4cc; --bg:#f7f5f0; --accent:#315a7a; --warn:#a33; --ok:#2a7234; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: "PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+           background:var(--bg); color:#222; }
+    header { background:var(--accent); color:#fff; padding:12px 24px; display:flex;
+             gap:20px; align-items:center; flex-wrap:wrap; }
+    header h1 { font-size:18px; margin:0; }
+    header nav a { color:#cfe0ee; text-decoration:none; margin-right:14px; font-size:14px; }
+    header nav a:hover { color:#fff; }
+    main { max-width:1080px; margin:24px auto; padding:0 20px; }
+    h2 { font-size:17px; border-left:4px solid var(--accent); padding-left:8px; }
+    h3 { font-size:15px; margin-top:26px; }
+    table { border-collapse:collapse; width:100%; background:#fff; margin:10px 0; font-size:14px; }
+    th,td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+    th { background:#eee9df; }
+    form.inline { display:inline; }
+    input[type=text],input[type=number],textarea,select {
+      padding:6px 8px; border:1px solid #bbb; border-radius:4px; font-size:14px; width:100%; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; }
+    .card { background:#fff; border:1px solid var(--line); border-radius:6px; padding:14px; }
+    .btn { display:inline-block; border:0; border-radius:4px; padding:7px 14px; cursor:pointer;
+           font-size:14px; background:var(--accent); color:#fff; text-decoration:none; }
+    .btn.gray { background:#777; }
+    .btn.red { background:var(--warn); }
+    .btn.green { background:var(--ok); }
+    .btn:disabled { background:#aaa; cursor:not-allowed; }
+    .flash { padding:10px 14px; border-radius:4px; margin:10px 0; font-size:14px; }
+    .flash.error { background:#fbe3e3; color:var(--warn); border:1px solid #e2b3b3; }
+    .flash.ok { background:#e4f3e6; color:var(--ok); border:1px solid #b5d8bb; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:10px; font-size:12px; }
+    .tag.preparing { background:#fff1cc; color:#8a6400; }
+    .tag.shooting { background:#fde0dd; color:#a33; }
+    .tag.done { background:#dcefe0; color:#2a7234; }
+    .muted { color:#777; font-size:13px; }
+    .diff { color:var(--warn); font-weight:600; }
+    .same { color:var(--ok); }
+  </style>
+</head>
+<body>
+<header>
+  <h1>🎬 道具复位台</h1>
+  <nav>
+    <a href="{{ url_for('index') }}">现场看板</a>
+    <a href="{{ url_for('script') }}">剧本分镜</a>
+    <a href="{{ url_for('props') }}">道具台账</a>
+    <a href="{{ url_for('session_list') }}">拍次记录</a>
+  </nav>
+</header>
+<main>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, msg in messages %}
+      <div class="flash {{ category }}">{{ msg }}</div>
+    {% endfor %}
+  {% endwith %}
+  {% block body %}{% endblock %}
+</main>
+</body>
+</html>

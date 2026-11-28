@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}剧本分镜{% endblock %}
+{% block body %}
+<h2>剧本分镜（按剧情编号）</h2>
+<p class="muted">分镜与镜尾变化属于剧本数据；在此的任何更正都不会改动现场状态。</p>
+<table>
+  <tr><th>剧情序号</th><th>镜号</th><th>标题</th><th>简介</th><th>操作</th></tr>
+  {% for s in shots %}
+  <tr>
+    <td>{{ s.seq }}</td>
+    <td>{{ s.code }}</td>
+    <td>{{ s.title }}</td>
+    <td>{{ s.synopsis }}</td>
+    <td><a class="btn gray" href="{{ url_for('shot_detail', shot_id=s.id) }}">维护镜尾变化</a></td>
+  </tr>
+  {% endfor %}
+</table>
+
+<h3>录入新分镜</h3>
+<form method="post" action="{{ url_for('script') }}" class="card">
+  <div class="grid">
+    <label>剧情序号<input type="number" name="seq" required placeholder="5"></label>
+    <label>镜号<input type="text" name="code" required placeholder="S05"></label>
+    <label>标题<input type="text" name="title" placeholder="雨夜重逢"></label>
+  </div>
+  <label style="display:block;margin-top:10px">简介
+    <textarea name="synopsis" rows="2"></textarea></label>
+  <p><button class="btn" type="submit">录入分镜</button></p>
+</form>
+{% endblock %}

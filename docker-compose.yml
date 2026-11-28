@@ -1,0 +1,17 @@
+services:
+  web:
+    build: .
+    image: prop-reset:latest
+    container_name: prop-reset-web
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_PATH: /data/props.sqlite
+      SEED_DEMO: "1"            # 首次启动写入演示数据；置 0 则只建空库
+      SECRET_KEY: change-me-in-production
+    volumes:
+      - prop_data:/data
+    restart: unless-stopped
+
+volumes:
+  prop_data:

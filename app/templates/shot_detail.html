@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ shot.code }} 分镜{% endblock %}
+{% block body %}
+<h2>分镜 {{ shot.seq }} · {{ shot.code }} {{ shot.title }}</h2>
+<p class="muted">{{ shot.synopsis }}</p>
+
+<h3>本镜用到的道具及镜尾变化</h3>
+{% if rows %}
+<table>
+  <tr><th>道具</th><th>道具初始状态</th><th>本镜镜尾状态</th><th>备注</th></tr>
+  {% for r in rows %}
+  <tr>
+    <td>{{ r.prop_code }} {{ r.prop_name }}</td>
+    <td>{{ r.initial_state }}</td>
+    <td>{{ r.end_state }}</td>
+    <td>{{ r.note }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<p class="muted">本镜还没有道具。</p>
+{% endif %}
+
+<h3>加入 / 更正道具的镜尾变化</h3>
+<form method="post" action="{{ url_for('shot_detail', shot_id=shot.id) }}" class="card">
+  <div class="grid">
+    <label>道具
+      <select name="prop_id" required>
+        {% for p in props %}<option value="{{ p.id }}">{{ p.code }} {{ p.name }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>镜尾状态<input type="text" name="end_state" required
+          placeholder="翻倒，茶水淌在书桌"></label>
+    <label>备注<input type="text" name="note" placeholder="可选"></label>
+  </div>
+  <p><button class="btn" type="submit">保存（不影响现场状态）</button></p>
+</form>
+<p><a class="btn gray" href="{{ url_for('script') }}">返回分镜列表</a></p>
+{% endblock %}
