@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}拍次 · 第 {{ take.shot_story_no }} 镜{% endblock %}
+{% block content %}
+<h1>拍次：第 {{ take.shot_story_no }} 镜{% if take.shot_title %} · {{ take.shot_title }}{% endif %}</h1>
+
+<section class="card">
+  <h2>状态</h2>
+  <p>
+    {% if take.status == 'active' %}
+      <span class="pill pill-live">拍摄中</span> 复位登记已暂停，一次只拍这一镜。
+    {% else %}
+      <span class="pill pill-ok">已拍完入账</span>
+      <span class="muted">结束于 {{ take.finished_at }}</span>
+      {% if take.finish_duplicate_count %}
+        <span class="pill pill-warn">重报 {{ take.finish_duplicate_count }} 次，均未覆盖现场账</span>
+      {% endif %}
+    {% endif %}
+  </p>
+  <p class="muted small">开拍于 {{ take.started_at }} · token <code>{{ take.token }}</code></p>
+</section>
+
+<section class="card">
+  <h2>开拍时记下的镜尾变化</h2>
+  <p class="muted">拍完只按这份快照更新现场账；开拍后剧本再改，不会影响本次入账。</p>
+  {% if take.changes %}
+  <table class="table">
+    <thead><tr><th>道具</th><th>拍完后现场状态变为</th></tr></thead>
+    <tbody>
+      {% for c in take.changes %}
+        <tr><td>{{ c.prop_name }}</td><td><code>{{ c.to_state }}</code></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p class="empty">本镜没有镜尾变化；拍完现场账不变。</p>
+  {% endif %}
+  {% if take.applied %}
+    <h3>本次入账已应用</h3>
+    <ul>{% for a in take.applied %}<li>{{ a.prop_name }} → <code>{{ a.to_state }}</code></li>{% endfor %}</ul>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>操作</h2>
+  {% if take.status == 'active' %}
+    <form method="post" action="{{ url_for('web.finish_take', token=take.token) }}">
+      <button class="btn btn-primary" type="submit">拍完，按快照入账</button>
+    </form>
+  {% else %}
+    <form method="post" action="{{ url_for('web.finish_take', token=take.token) }}">
+      <button class="btn btn-ghost" type="submit">重报这一拍次（不应改变现场账）</button>
+    </form>
+    <p class="muted small">重报是幂等的：若拍完后又有复位，现场账保持复位后的状态。</p>
+  {% endif %}
+  <div class="actions">
+    <a class="btn btn-ghost" href="{{ url_for('web.shot_detail', shot_id=take.shot_id) }}">回分镜</a>
+    <a class="btn btn-ghost" href="{{ url_for('web.index') }}">回总览</a>
+  </div>
+</section>
+{% endblock %}

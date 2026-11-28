@@ -1,0 +1,16 @@
+services:
+  prop-table:
+    build: .
+    image: prop-reset-table:local
+    ports:
+      - "5000:5000"
+    environment:
+      DATABASE: /data/prop_table.sqlite3
+      PORT: "5000"
+      SECRET_KEY: change-me-in-production
+    volumes:
+      - prop-data:/data
+    restart: unless-stopped
+
+volumes:
+  prop-data:

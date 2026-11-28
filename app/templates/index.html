@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}现场总览 · 道具复位台{% endblock %}
+{% block content %}
+
+{% if active_take %}
+  <section class="banner banner-live">
+    <div>
+      <strong>正在拍：第 {{ active_take.shot_story_no }} 镜
+      {% if active_take.shot_title %}· {{ active_take.shot_title }}{% endif %}</strong>
+      <div class="muted">复位登记已暂停。拍完才会按开拍时记下的镜尾变化入账。</div>
+    </div>
+    <a class="btn" href="{{ url_for('web.take_detail', token=active_take.token) }}">进入拍次</a>
+  </section>
+{% endif %}
+
+<div class="grid two-col">
+  <section class="card">
+    <h2>现场道具状态</h2>
+    <p class="muted">现场账从各道具初始状态起；只有“复位登记”和“拍完入账”会改动它。</p>
+    {% if props %}
+    <table class="table">
+      <thead><tr><th>道具</th><th>现场状态</th><th>最近变更</th></tr></thead>
+      <tbody>
+      {% for p in props %}
+        <tr>
+          <td><a href="{{ url_for('web.props') }}#prop-{{ p.id }}">{{ p.name }}</a></td>
+          <td><code>{{ p.site_state }}</code></td>
+          <td class="muted small">{{ p.updated_by or 'init' }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <p class="empty">还没有道具。先到<a href="{{ url_for('web.props') }}">道具册</a>录入初始状态。</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2>分镜与就位情况</h2>
+    <p class="muted">按剧情编号排序；点进去核对现场，逐件复位。</p>
+    {% if shots %}
+    <table class="table">
+      <thead><tr><th>剧情编号</th><th>分镜</th><th>道具</th><th>未就位</th></tr></thead>
+      <tbody>
+      {% for s in shots %}
+        <tr>
+          <td>第 {{ s.story_no }} 镜</td>
+          <td><a href="{{ url_for('web.shot_detail', shot_id=s.id) }}">{{ s.title or '（未命名）' }}</a></td>
+          <td>{{ s.prop_count }}{% if s.change_count %} · 尾变 {{ s.change_count }}{% endif %}</td>
+          <td>
+            {% if s.mismatch_count %}
+              <span class="pill pill-bad">{{ s.mismatch_count }} 件</span>
+            {% else %}
+              <span class="pill pill-ok">全部就位</span>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <p class="empty">剧本还没有分镜。<a href="{{ url_for('web.shot_new') }}">新增一镜</a>。</p>
+    {% endif %}
+  </section>
+</div>
+
+<section class="card">
+  <h2>操作流水</h2>
+  <ul class="events">
+    {% for e in recent_events %}
+      <li><span class="muted small">{{ e.created_at }}</span> <code>{{ e.kind }}</code> {{ e.payload }}</li>
+    {% else %}
+      <li class="empty">暂无记录。</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

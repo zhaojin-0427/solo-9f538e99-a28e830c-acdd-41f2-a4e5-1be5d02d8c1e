@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{% if shot %}更正第 {{ shot.story_no }} 镜{% else %}新增分镜{% endif %} · 道具复位台{% endblock %}
+{% block content %}
+<h1>{% if shot %}更正第 {{ shot.story_no }} 镜的剧本{% else %}新增分镜{% endif %}</h1>
+<p class="muted">剧本只影响“应有状态”的推算，不会改动现场账。镜尾变化只填这一镜结束时确实改变了的道具。</p>
+
+<form method="post" action="{% if shot %}{{ url_for('web.shot_update', shot_id=shot.id) }}{% else %}{{ url_for('web.shot_create') }}{% endif %}" class="card">
+  <div class="grid form-row">
+    <label>剧情编号<input type="number" name="story_no" required min="1" value="{{ shot.story_no if shot else '' }}"></label>
+    <label>分镜标题<input name="title" maxlength="120" value="{{ shot.title if shot else '' }}" placeholder="如：雨夜进门"></label>
+    <label>备注<input name="notes" maxlength="200" value="{{ shot.notes if shot else '' }}" placeholder="可选"></label>
+  </div>
+
+  <h2>本镜用到的道具与镜尾变化</h2>
+  {% if props %}
+  <table class="table">
+    <thead><tr><th>用</th><th>道具</th><th>初始状态</th><th>镜尾变化（结束时的新状态）</th></tr></thead>
+    <tbody>
+    {% for p in props %}
+      <tr>
+        <td><input type="checkbox" name="prop_ids" value="{{ p.id }}" {% if p.id in selected %}checked{% endif %}></td>
+        <td>{{ p.name }}</td>
+        <td><code>{{ p.initial_state }}</code></td>
+        <td><input name="end_change_{{ p.id }}" value="{{ changes.get(p.id, '') }}" maxlength="200" placeholder="不变则留空"></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p class="empty">道具册为空，先到<a href="{{ url_for('web.props') }}">道具册</a>录入道具。</p>
+  {% endif %}
+
+  <div class="actions">
+    <button class="btn" type="submit">{% if shot %}保存剧本更正{% else %}写入剧本{% endif %}</button>
+    <a class="btn btn-ghost" href="{% if shot %}{{ url_for('web.shot_detail', shot_id=shot.id) }}{% else %}{{ url_for('web.index') }}{% endif %}">返回</a>
+  </div>
+</form>
+{% endblock %}

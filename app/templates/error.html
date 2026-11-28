@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}出错了 · 道具复位台{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>操作未完成</h1>
+  <p class="error-text">{{ message }}</p>
+  <p class="muted small">错误码：{{ code }} · HTTP {{ status }}</p>
+  <a class="btn btn-ghost" href="{{ url_for('web.index') }}">回现场总览</a>
+</section>
+{% endblock %}

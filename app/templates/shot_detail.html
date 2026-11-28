@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}第 {{ overview.shot.story_no }} 镜 · 道具复位台{% endblock %}
+{% block content %}
+<div class="title-row">
+  <div>
+    <h1>第 {{ overview.shot.story_no }} 镜{% if overview.shot.title %} · {{ overview.shot.title }}{% endif %}</h1>
+    <p class="muted">
+      {% if overview.all_ready %}全部道具就位，可以开拍。{% else %}还有 {{ overview.mismatches|length }} 件未就位，先逐件复位。{% endif %}
+      应有状态取“剧情编号更早的最后一次镜尾变化”，没有就用初始状态。
+    </p>
+  </div>
+  <a class="btn btn-ghost" href="{{ url_for('web.shot_edit', shot_id=overview.shot.id) }}">更正剧本</a>
+</div>
+
+{% if active_take and active_take.shot_id == overview.shot.id %}
+  <div class="banner banner-live">
+    <div><strong>本镜正在拍。</strong> 复位登记已暂停；拍完按开拍快照入账。</div>
+    <a class="btn" href="{{ url_for('web.take_detail', token=active_take.token) }}">进入拍次</a>
+  </div>
+{% elif active_take %}
+  <div class="banner banner-warn">
+    另一个拍次正在进行（第 {{ active_take.shot_story_no }} 镜），一次只能拍一镜；此时不能复位，也不能开拍。
+  </div>
+{% endif %}
+
+<section class="card">
+  <h2>待复位道具（只列现场不符的）</h2>
+  {% if overview.mismatches %}
+  <table class="table">
+    <thead>
+      <tr><th>道具</th><th>现场实况</th><th>应有状态</th><th>依据</th><th>本镜镜尾</th><th>登记复位后实况</th></tr>
+    </thead>
+    <tbody>
+    {% for p in overview.mismatches %}
+      <tr class="row-bad">
+        <td><strong>{{ p.prop_name }}</strong></td>
+        <td><code>{{ p.actual_state }}</code></td>
+        <td><code>{{ p.expected_state }}</code></td>
+        <td class="muted small">
+          {% if p.source_kind == 'initial' %}初始状态
+          {% else %}第 {{ p.source_story_no }} 镜镜尾{% endif %}
+        </td>
+        <td>{% if p.end_change %}<code>{{ p.end_change }}</code>{% else %}<span class="muted">—</span>{% endif %}</td>
+        <td>
+          <form method="post" action="{{ url_for('web.register_reset', shot_id=overview.shot.id) }}" class="inline-form">
+            <input type="hidden" name="prop_id" value="{{ p.prop_id }}">
+            <input name="actual_state" placeholder="复位后实况" maxlength="200" required>
+            <button class="btn btn-small" type="submit" {% if active_take %}disabled{% endif %}>登记复位</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% elif overview.props %}
+    <p><span class="pill pill-ok">全部就位</span>
+      <span class="muted">本镜 {{ overview.props|length }} 件道具现场均与应有状态一致。</span></p>
+  {% else %}
+    <p class="empty">这一镜还没选用道具，<a href="{{ url_for('web.shot_edit', shot_id=overview.shot.id) }}">去剧本里选</a>。</p>
+  {% endif %}
+  {% if overview.mismatches and overview.matched_count %}
+    <p class="muted small">另有 {{ overview.matched_count }} 件已就位，未列出。</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>开拍</h2>
+  {% if not overview.props %}
+    <p class="muted">没有道具的镜头无需复位，可直接开拍。</p>
+  {% endif %}
+  <form method="post" action="{{ url_for('web.start_take', shot_id=overview.shot.id) }}" class="actions">
+    <button class="btn btn-primary" type="submit"
+      {% if not overview.all_ready or (active_take and active_take.shot_id != overview.shot.id) %}disabled{% endif %}>
+      道具都就位，登记开拍
+    </button>
+    {% if not overview.all_ready %}<span class="muted">仍有道具未就位，不能开拍。</span>{% endif %}
+  </form>
+</section>
+
+<section class="card">
+  <h2>本镜复位流水</h2>
+  <ul class="events">
+    {% for r in resets %}
+      <li>
+        <span class="muted small">{{ r.created_at }}</span>
+        {{ r.prop_name }}：应有 <code>{{ r.expected_state }}</code>，登记实况 <code>{{ r.actual_state }}</code>
+        {% if r.matched %}<span class="pill pill-ok">一致</span>{% else %}<span class="pill pill-bad">不一致</span>{% endif %}
+      </li>
+    {% else %}
+      <li class="empty">还没有复位登记。</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

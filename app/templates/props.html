@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}道具册 · 道具复位台{% endblock %}
+{% block content %}
+<h1>道具册</h1>
+<p class="muted">这里录的是剧本层面的初始状态。改初始状态不会回写现场账；现场只在建册时从初始状态起账。</p>
+
+<section class="card">
+  <h2>新增道具</h2>
+  <form method="post" action="{{ url_for('web.prop_create') }}" class="grid form-row">
+    <label>名称<input name="name" required maxlength="80" placeholder="如：铜钥匙"></label>
+    <label>初始状态<input name="initial_state" required maxlength="200" placeholder="如：挂在门边"></label>
+    <label>备注<input name="notes" maxlength="200" placeholder="可选"></label>
+    <button class="btn" type="submit">入册</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>现有道具</h2>
+  {% if props %}
+  <table class="table">
+    <thead><tr><th>道具</th><th>剧本初始状态</th><th>现场状态</th><th>更正剧本</th></tr></thead>
+    <tbody>
+    {% for p in props %}
+      <tr id="prop-{{ p.id }}">
+        <td><strong>{{ p.name }}</strong>{% if p.notes %}<div class="muted small">{{ p.notes }}</div>{% endif %}</td>
+        <td><code>{{ p.initial_state }}</code></td>
+        <td><code>{{ p.site_state }}</code><div class="muted small">{{ p.updated_by or 'init' }}</div></td>
+        <td>
+          <form method="post" action="{{ url_for('web.prop_update', prop_id=p.id) }}" class="inline-form">
+            <input name="name" value="{{ p.name }}" aria-label="名称" maxlength="80">
+            <input name="initial_state" value="{{ p.initial_state }}" aria-label="初始状态" maxlength="200">
+            <input name="notes" value="{{ p.notes }}" aria-label="备注" maxlength="200" placeholder="备注">
+            <button class="btn btn-small" type="submit">保存剧本更正</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p class="empty">道具册还是空的。</p>
+  {% endif %}
+</section>
+{% endblock %}
